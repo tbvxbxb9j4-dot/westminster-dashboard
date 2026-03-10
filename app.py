@@ -279,7 +279,9 @@ def update_mp_bar(top_n):
         yaxis_title=None,
         xaxis_title="Total Payments (£)",
         legend_title="Party",
-        height=max(400, top_n * 22),
+        height=max(500, top_n * 30),
+        margin=dict(l=200),  # extra left margin so MP names aren't cut off
+        font=dict(size=14),
     )
 
     # .update_traces() pattern from 06_interactivity_plotly.py Example B
@@ -544,9 +546,9 @@ def update_donation_histogram(year):
             df_party_donations_raw["year"] == year
         ].copy()
 
-    # Cap at £500K to focus on typical donations (a few outliers up to £8M
-    # were compressing the entire distribution into one bar)
-    plot_df = plot_df[plot_df["value"] <= 500_000]
+    # Cap at £100K to focus on the bulk of donations — the vast majority
+    # are under £100K and the long tail to £500K left most of the chart empty
+    plot_df = plot_df[plot_df["value"] <= 100_000]
 
     # Top 3 parties by total donations only
     top3 = (
@@ -564,8 +566,9 @@ def update_donation_histogram(year):
         color_discrete_map=party_palette,
         facet_col="party_name",
         facet_col_wrap=3,
+        nbins=30,
         category_orders={"party_name": top3},
-        title="Distribution of Individual Donation Amounts — Top 3 Parties by Total Donated (£, capped at £500K)",
+        title="Distribution of Individual Donations — Top 3 Parties (capped at £100K)",
         template="plotly_white",
     )
 
