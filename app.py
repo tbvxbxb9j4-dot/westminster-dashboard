@@ -519,6 +519,8 @@ def update_party_yearly_bar(year):
         xaxis_title=None,
         yaxis_title="Total Donations (£)",
         legend_title="Party",
+        height=550,
+        font=dict(size=14),
     )
     fig.update_traces(marker_line_width=1, marker_line_color="white")
 
@@ -546,12 +548,14 @@ def update_donation_histogram(year):
     # were compressing the entire distribution into one bar)
     plot_df = plot_df[plot_df["value"] <= 500_000]
 
-    # Order parties by total donations (largest first) — all parties shown
-    party_order = (
+    # Top 3 parties by total donations only
+    top3 = (
         plot_df.groupby("party_name")["value"].sum()
         .sort_values(ascending=False)
+        .head(3)
         .index.tolist()
     )
+    plot_df = plot_df[plot_df["party_name"].isin(top3)]
 
     fig = px.histogram(
         data_frame=plot_df,
@@ -560,8 +564,8 @@ def update_donation_histogram(year):
         color_discrete_map=party_palette,
         facet_col="party_name",
         facet_col_wrap=3,
-        category_orders={"party_name": party_order},
-        title="Distribution of Individual Donation Amounts (£, capped at £500K)",
+        category_orders={"party_name": top3},
+        title="Distribution of Individual Donation Amounts — Top 3 Parties by Total Donated (£, capped at £500K)",
         template="plotly_white",
     )
 
@@ -569,7 +573,9 @@ def update_donation_histogram(year):
     fig.update_layout(
         showlegend=False,  # redundant due to facet titles
         yaxis_title="Count",
-        height=700,
+        xaxis_title="Donation Amount (£)",
+        height=500,
+        font=dict(size=14),
     )
     fig.update_traces(marker_line_width=1, marker_line_color="white")
 
