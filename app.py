@@ -26,7 +26,18 @@ from dash import Dash, html, dcc, dash_table, Input, Output
 # =============================================================================
 # Using pd.read_sql_query() as shown in 01_northwind_SQL.ipynb
 
-DB_PATH = "data/sky-westminster-files.db"
+import os
+
+# Resolve database path relative to wherever app.py lives,
+# so it works both locally and on Render.
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+
+# Check data/ subfolder first, then root folder
+if os.path.exists(os.path.join(BASE_DIR, "data", "sky-westminster-files.db")):
+    DB_PATH = os.path.join(BASE_DIR, "data", "sky-westminster-files.db")
+else:
+    DB_PATH = os.path.join(BASE_DIR, "sky-westminster-files.db")
+
 conn = sqlite3.connect(DB_PATH)
 
 
