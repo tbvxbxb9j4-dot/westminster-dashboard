@@ -542,14 +542,16 @@ def update_donation_histogram(year):
             df_party_donations_raw["year"] == year
         ].copy()
 
-    # Only show parties with donations in the filtered data
-    top_parties = (
+    # Cap at £500K to focus on typical donations (a few outliers up to £8M
+    # were compressing the entire distribution into one bar)
+    plot_df = plot_df[plot_df["value"] <= 500_000]
+
+    # Order parties by total donations (largest first) — all parties shown
+    party_order = (
         plot_df.groupby("party_name")["value"].sum()
         .sort_values(ascending=False)
-        .head(6)
         .index.tolist()
     )
-    plot_df = plot_df[plot_df["party_name"].isin(top_parties)]
 
     fig = px.histogram(
         data_frame=plot_df,
@@ -558,14 +560,16 @@ def update_donation_histogram(year):
         color_discrete_map=party_palette,
         facet_col="party_name",
         facet_col_wrap=3,
-        title="Distribution of Individual Donation Amounts (£)",
+        category_orders={"party_name": party_order},
+        title="Distribution of Individual Donation Amounts (£, capped at £500K)",
+        template="plotly_white",
     )
 
     # .update_layout() and .update_traces() from 06_interactivity_plotly.py
     fig.update_layout(
         showlegend=False,  # redundant due to facet titles
         yaxis_title="Count",
-        height=500,
+        height=700,
     )
     fig.update_traces(marker_line_width=1, marker_line_color="white")
 
